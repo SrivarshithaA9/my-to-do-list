@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Advanced To Do List</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    color: #111;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s, color 0.3s;
+}
+body.dark-mode {
+    background-color: #121212;
+    color: #eee;
+}
+.header {
+    padding: 20px;
+    background-color: #4caf50;
+    color: white;
+    text-align: center;
+}
+.input-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.input-row input[type="text"], .input-row input[type="datetime-local"], .input-row select {
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: none;
+    flex: 1 1 150px;
+    min-width: 150px;
+}
+#addTaskBtn {
+    background-color: #f4eee4;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #4a94b1;
+    flex: 0 0 auto;
+}
+#addTaskBtn:hover {
+    background-color: #9591e0;
+    color: white;
+}
+#taskNotes {
+    width: 95%;
+    max-width: 800px;
+    margin: 0 auto 15px;
+    display: block;
+    min-height: 60px;
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: none;
+    resize: vertical;
+}
+.filter-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+.filter-row input[type="text"], .filter-row select {
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: none;
+    min-width: 150px;
+}
+.button-group {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+.button-group button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    background-color: #1560e1;
+    color: white;
+    transition: background-color 0.3s;
+}
+.button-group button:hover {
+    background-color: #eb2f67;
+}
+#taskList {
+    list-style: none;
+    max-width: 800px;
+    margin: 0 auto 30px;
+    padding: 0;
+}
+li.task-item {
+    background-color: #6bdb9a;
+    border-radius: 5px;
+    margin: 8px 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 1px 1px 5px #0c010b50;
+    cursor: grab;
+    user-select: none;
+    position: relative;
+    color: black;
+    border-left: 8px solid green;
+    transition: background-color 0.3s;
+}
+li.task-item.medium { border-left-color: orange; }
+li.task-item.high { border-left-color: red; }
+li.task-item.completed {
+    background-color: #38b8c6;
+    text-decoration: line-through;
+    color: #000;
+    cursor: default;
+    opacity: 0.7;
+    border-left-color: #04a1a6;
+}
+li.task-item.overdue:not(.completed) {
+    background-color: #ff9999;
+}
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.task-title { font-weight: bold; font-size: 1.2rem; flex-grow: 1; }
+.task-category { font-size: 0.9rem; font-style: italic; margin-left: 12px; white-space: nowrap; }
+.task-meta {
+    font-size: 0.85rem;
+    color: #222;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.task-meta span { white-space: nowrap; }
+.subtasks { margin-top: 10px; padding-left: 20px; }
+.subtask-item {
+    background-color: #eee;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+}
+.subtask-item.completed { text-decoration: line-through; color: gray; }
+.subtask-item input[type="checkbox"] { margin-right: 8px; }
+.subtask-item input[type="text"] { flex-grow: 1; border: none; background: transparent; font-size: 1rem; }
+.subtask-item input[type="text"]:focus { outline: 1px solid #4caf50; }
+.subtask-item button.delete-subtask {
+    background-color: red;
+    color: white;
+    border: none;
+    padding: 3px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-left: 8px;
+}
+.subtask-item button.delete-subtask:hover { background-color: #cc0000; }
+.task-actions {
+    margin-top: 10px;
+    text-align: right;
+}
+.task-actions button {
+    margin-left: 5px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background-color: #1560e1;
+    color: white;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+.task-actions button:hover { background-color: #eb2f67; }
+.stats {
+    max-width: 800px;
+    margin: 0 auto 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+}
+@media (max-width: 600px) {
+    .input-row, .filter-row { flex-direction: column; gap: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>Advanced To Do List</h1>
+<div class="input-row">
+<input type="text" id="taskTitle" placeholder="Task title..." />
+<input type="datetime-local" id="dueDateTime" />
+<select id="categorySelect">
+<option value="General">General</option>
+<option value="Work">Work</option>
+<option value="Personal">Personal</option>
+</select>
+<select id="prioritySelect">
+<option value="Low">Low Priority</option>
+<option value="Medium">Medium Priority</option>
+<option value="High">High Priority</option>
+</select>
+<select id="recurrenceSelect">
+<option value="none">No Recurrence</option>
+<option value="daily">Daily</option>
+<option value="weekly">Weekly</option>
+<option value="monthly">Monthly</option>
+</select>
+<button id="addTaskBtn">Add Task</button>
+</div>
+<textarea id="taskNotes" placeholder="Task notes (optional)"></textarea>
+<div class="filter-row">
+<input type="text" id="searchInput" placeholder="Search tasks..." />
+<select id="filterCategory">
+<option value="all">All Categories</option>
+<option value="General">General</option>
+<option value="Work">Work</option>
+<option value="Personal">Personal</option>
+</select>
+<select id="filterPriority">
+<option value="all">All Priorities</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+</div>
+<div class="button-group">
+<button id="markAllCompleteBtn">Mark All Completed</button>
+<button id="removeCompletedBtn">Remove Completed</button>
+<button id="clearAllBtn">Clear All Tasks</button>
+<button id="exportBtn">Export Tasks</button>
+<button id="importBtn">Import Tasks</button>
+<input type="file" id="importFileInput" accept=".json" style="display:none"/>
+<button id="toggleDarkModeBtn">Toggle Dark Mode</button>
+</div>
+<div id="stats" class="stats"></div>
+</div>
+<ul id="taskList"></ul>
+
+<script>
+// UTILITIES
+function formatDateTime(dateTimeStr) {
+  if (!dateTimeStr) return "";
+  const dt = new Date(dateTimeStr);
+  if (isNaN(dt)) return "";
+  return dt.toLocaleString();
+}
+
+function isOverdue(dueDateTime, completed) {
+  if (!dueDateTime) return false;
+  const now = new Date();
+  const due = new Date(dueDateTime);
+  return !completed && due < now;
+}
+
+function nextRecurrenceDate(currentDateStr, recurrence) {
+  if (!currentDateStr || recurrence === "none") return null;
+  const date = new Date(currentDateStr);
+  switch (recurrence) {
+    case "daily": date.setDate(date.getDate() + 1); break;
+    case "weekly": date.setDate(date.getDate() + 7); break;
+    case "monthly": date.setMonth(date.getMonth() + 1); break;
+    default: return null;
+  }
+  return date.toISOString();
+}
+
+// MAIN APP CODE
+const taskListEl = document.getElementById("taskList");
+const taskTitleInput = document.getElementById("taskTitle");
+const dueDateTimeInput = document.getElementById("dueDateTime");
+const categorySelect = document.getElementById("categorySelect");
+const prioritySelect = document.getElementById("prioritySelect");
+const recurrenceSelect = document.getElementById("recurrenceSelect");
+const taskNotesInput = document.getElementById("taskNotes");
+const searchInput = document.getElementById("searchInput");
+const filterCategory = document.getElementById("filterCategory");
+const filterPriority = document.getElementById("filterPriority");
+const markAllCompleteBtn = document.getElementById("markAllCompleteBtn");
+const removeCompletedBtn = document.getElementById("removeCompletedBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const importFileInput = document.getElementById("importFileInput");
+const toggleDarkModeBtn = document.getElementById("toggleDarkModeBtn");
+const statsEl = document.getElementById("stats");
+
+let tasks = [];
+
+// Load tasks from localStorage
+function loadTasks() {
+  const data = localStorage.getItem("advanced_todo_tasks");
+  if (data) {
+    try { tasks = JSON.parse(data); } 
+    catch(e) { tasks = []; }
+  } else tasks = [];
+}
+
+// Save tasks to localStorage
+function saveTasks() { localStorage.setItem("advanced_todo_tasks", JSON.stringify(tasks)); }
+
+// Create task element
+function createTaskElement(task) {
+  const li = document.createElement("li");
+  li.className = "task-item";
+  li.dataset.id = task.id;
+  if (task.priority === "Medium") li.classList.add("medium");
+  else if (task.priority === "High") li.classList.add("high");
+  if (task.completed) li.classList.add("completed");
+  if (isOverdue(task.dueDateTime, task.completed)) li.classList.add("overdue");
+
+  const header = document.createElement("div");
+  header.className = "task-header";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = task.completed;
+  checkbox.addEventListener("change", () => {
+    task.completed = checkbox.checked;
+    if (task.completed && task.recurrence !== "none") {
+      const nextDate = nextRecurrenceDate(task.dueDateTime, task.recurrence);
+      if (nextDate) addTask({ title: task.title, dueDateTime: nextDate, category: task.category, priority: task.priority, recurrence: task.recurrence, notes: task.notes, subtasks: [], completed: false });
+    }
+    updateTasks();
+  });
+  header.appendChild(checkbox);
+
+  const titleSpan = document.createElement("span");
+  titleSpan.className = "task-title";
+  titleSpan.textContent = task.title;
+  header.appendChild(titleSpan);
+
+  const categorySpan = document.createElement("span");
+  categorySpan.className = "task-category";
+  categorySpan.textContent = task.category;
+  header.appendChild(categorySpan);
+
+  li.appendChild(header);
+
+  const metaDiv = document.createElement("div");
+  metaDiv.className = "task-meta";
+
+  const dueSpan = document.createElement("span");
+  dueSpan.textContent = "Due: " + (task.dueDateTime ? formatDateTime(task.dueDateTime) : "No due date");
+  metaDiv.appendChild(dueSpan);
+
+  const prioritySpan = document.createElement("span");
+  prioritySpan.textContent = "Priority: " + task.priority;
+  metaDiv.appendChild(prioritySpan);
+
+  if (task.recurrence !== "none") {
+    const recurrenceSpan = document.createElement("span");
+    recurrenceSpan.textContent = "Recurs: " + task.recurrence;
+    metaDiv.appendChild(recurrenceSpan);
+  }
+
+  li.appendChild(metaDiv);
+
+  if (task.notes && task.notes.trim() !== "") {
+    const notesP = document.createElement("p");
+    notesP.style.marginTop = "6px";
+    notesP.textContent = task.notes;
+    li.appendChild(notesP);
+  }
+
+  if (task.subtasks && task.subtasks.length > 0) {
+    const subtasksDiv = document.createElement("div");
+    subtasksDiv.className = "subtasks";
+    task.subtasks.forEach((subtask, idx) => {
+      const subtaskDiv = document.createElement("div");
+      subtaskDiv.className = "subtask-item";
+      if (subtask.completed) subtaskDiv.classList.add("completed");
+
+      const subCheckbox = document.createElement("input");
+      subCheckbox.type = "checkbox";
+      subCheckbox.checked = subtask.completed;
+      subCheckbox.addEventListener("change", () => { subtask.completed = subCheckbox.checked; updateTasks(); });
+      subtaskDiv.appendChild(subCheckbox);
+
+      const subText = document.createElement("input");
+      subText.type = "text";
+      subText.value = subtask.title;
+      subText.addEventListener("change", () => { subtask.title = subText.value; updateTasks(); });
+      subtaskDiv.appendChild(subText);
+
+      const deleteSubBtn = document.createElement("button");
+      deleteSubBtn.textContent = "X";
+      deleteSubBtn.className = "delete-subtask";
+      deleteSubBtn.addEventListener("click", () => { task.subtasks.splice(idx,1); updateTasks(); });
+      subtaskDiv.appendChild(deleteSubBtn);
+
+      subtasksDiv.appendChild(subtaskDiv);
+    });
+    li.appendChild(subtasksDiv);
+  }
+
+  const actionsDiv = document.createElement("div");
+  actionsDiv.className = "task-actions";
+
+  const addSubtaskBtn = document.createElement("button");
+  addSubtaskBtn.textContent = "Add Subtask";
+  addSubtaskBtn.addEventListener("click", () => {
+    if (!task.subtasks) task.subtasks = [];
+    task.subtasks.push({ title: "New subtask", completed: false });
+    updateTasks();
+  });
+  actionsDiv.appendChild(addSubtaskBtn);
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "Delete Task";
+  deleteBtn.style.backgroundColor = "red";
+  deleteBtn.addEventListener("click", () => { tasks = tasks.filter(t => t.id !== task.id); updateTasks(); });
+  actionsDiv.appendChild(deleteBtn);
+
+  li.appendChild(actionsDiv);
+  return li;
+}
+
+// Render tasks
+function renderTasks() {
+  taskListEl.innerHTML = "";
+  const searchTerm = searchInput.value.toLowerCase();
+  const categoryFilterVal = filterCategory.value;
+  const priorityFilterVal = filterPriority.value;
+
+  let filtered = tasks.filter(task => {
+    if (categoryFilterVal !== "all" && task.category !== categoryFilterVal) return false;
+    if (priorityFilterVal !== "all" && task.priority !== priorityFilterVal) return false;
+    if (searchTerm) {
+      const inTitle = task.title.toLowerCase().includes(searchTerm);
+      const inNotes = (task.notes || "").toLowerCase().includes(searchTerm);
+      const inSubtasks = (task.subtasks || []).some(st => st.title.toLowerCase().includes(searchTerm));
+      if (!inTitle && !inNotes && !inSubtasks) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a,b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    if(a.dueDateTime && b.dueDateTime) return new Date(a.dueDateTime)-new Date(b.dueDateTime);
+    if(a.dueDateTime) return -1;
+    if(b.dueDateTime) return 1;
+    const priorityRank={ "High":1,"Medium":2,"Low":3 };
+    return priorityRank[a.priority]-priorityRank[b.priority];
+  });
+
+  filtered.forEach(task => { taskListEl.appendChild(createTaskElement(task)); });
+  updateStats();
+}
+
+// Add task
+function addTask(taskData) {
+  const newTask = { id: Date.now()+Math.random(), title: taskData.title||"Untitled Task", dueDateTime: taskData.dueDateTime||null, category: taskData.category||"General", priority: taskData.priority||"Low", recurrence: taskData.recurrence||"none", notes: taskData.notes||"", subtasks: taskData.subtasks||[], completed: taskData.completed||false };
+  tasks.push(newTask);
+  updateTasks();
+}
+
+// Update tasks
+function updateTasks() { saveTasks(); renderTasks(); }
+
+// Stats
+function updateStats() {
+  const total = tasks.length;
+  const completed = tasks.filter(t=>t.completed).length;
+  const overdue = tasks.filter(t=>isOverdue(t.dueDateTime,t.completed)).length;
+  statsEl.textContent = `Total tasks: ${total} | Completed: ${completed} | Overdue: ${overdue}`;
+}
+
+// Initial load
+loadTasks();
+renderTasks();
+
+// Add task button
+document.getElementById("addTaskBtn").addEventListener("click", ()=>{
+  const title = taskTitleInput.value.trim();
+  if(!title){ alert("Task title cannot be empty."); return; }
+  addTask({ title, dueDateTime: dueDateTimeInput.value||null, category: categorySelect.value, priority: prioritySelect.value, recurrence: recurrenceSelect.value, notes: taskNotesInput.value.trim(), subtasks: [], completed:false });
+  taskTitleInput.value=""; dueDateTimeInput.value=""; categorySelect.value="General"; prioritySelect.value="Low"; recurrenceSelect.value="none"; taskNotesInput.value="";
+});
+
+// Buttons
+markAllCompleteBtn.addEventListener("click", ()=>{ tasks.forEach(t=>t.completed=true); updateTasks(); });
+removeCompletedBtn.addEventListener("click", ()=>{ tasks=tasks.filter(t=>!t.completed); updateTasks(); });
+clearAllBtn.addEventListener("click", ()=>{ if(confirm("Clear all tasks?")){ tasks=[]; updateTasks(); }});
+searchInput.addEventListener("input", renderTasks);
+filterCategory.addEventListener("change", renderTasks);
+filterPriority.addEventListener("change", renderTasks);
+toggleDarkModeBtn.addEventListener("click", ()=>{ document.body.classList.toggle("dark-mode"); });
+</script>
+</body>
+</html>
